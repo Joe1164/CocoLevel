@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CocoFit-House Level" />
+  <meta name="theme-color" content="#0B0F19" />
+  <title>CocoFit-House Level</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="src/units.js"></script>
+  <script defer src="src/records.js"></script>
+  <script defer src="src/data.js"></script>
+  <script defer src="src/anatomy.js"></script>
+  <script defer src="src/state.js"></script>
+  <script defer src="src/views.js"></script>
+  <script defer src="src/modals.js"></script>
+  <script defer src="src/app.js"></script>
+</head>
+<body>
+  <div class="desktop-preview-bar" aria-hidden="false">
+    <div class="preview-bar-info">
+      <span class="pr-badge">App Móvil PWA</span>
+      <strong>CocoFit-House Level</strong>
+      <span class="preview-bar-hint">Registro personal de récords y medidas · Dark Atlético Moderno</span>
+    </div>
+    <div class="preview-bar-links">
+      <button type="button" data-action="switch-tab" data-tab="entreno" class="preview-link-btn">Entreno</button>
+      <button type="button" data-action="switch-tab" data-tab="medidas" class="preview-link-btn">Medidas</button>
+      <button type="button" data-action="switch-tab" data-tab="progreso" class="preview-link-btn">Progreso</button>
+      <button type="button" data-action="switch-tab" data-tab="ajustes" class="preview-link-btn">Ajustes</button>
+    </div>
+  </div>
+
+  <div class="phone-frame">
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="brand-group">
+          <div class="brand-title-row">
+            <img src="assets/logo.png" alt="Logo CocoFit-House Level" class="brand-logo" />
+            <div class="brand-name-stack">
+              <h1 class="brand-title">CocoFit-House Level</h1>
+              <span id="header-today-badge" class="pr-badge">HOY</span>
+            </div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" id="header-unit-toggle" data-action="toggle-unit"
+            class="unit-toggle-pill" aria-label="Cambiar unidades entre kg/cm y lb/in">
+            kg / cm
+          </button>
+          <button type="button" data-action="open-new-exercise" class="btn-primary-record btn-header-new">
+            + Nuevo
+          </button>
+        </div>
+      </header>
+
+      <main id="app-content" class="app-main" aria-live="polite"></main>
+
+      <div id="toast" class="toast hidden" role="status" aria-live="polite">
+        <span class="toast-dot" aria-hidden="true"></span>
+        <span id="toast-msg"></span>
+      </div>
+
+      <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div id="modal-box" class="modal-card" tabindex="-1"></div>
+      </div>
+
+      <nav class="bottom-nav" aria-label="Navegación principal">
+        <button type="button" data-action="switch-tab" data-tab="entreno" class="nav-btn is-active">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>
+          </svg>
+          <span>Entreno</span>
+        </button>
+        <button type="button" data-action="switch-tab" data-tab="medidas" class="nav-btn">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16v10H4zM8 7v3m4-3v5m4-5v3"/>
+          </svg>
+          <span>Medidas</span>
+        </button>
+        <button type="button" data-action="switch-tab" data-tab="progreso" class="nav-btn">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-5m5 0v5"/>
+          </svg>
+          <span>Progreso</span>
+        </button>
+        <button type="button" data-action="switch-tab" data-tab="ajustes" class="nav-btn">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 100-6 3 3 0 000 6z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+          </svg>
+          <span>Ajustes</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+</body>
+</html>
