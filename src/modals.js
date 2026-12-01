@@ -342,6 +342,78 @@
     openBackdrop();
   }
 
+  function openInstallModal(platform) {
+    const info = platform || { os: 'ios', browser: 'safari' };
+    modalState.type = 'install';
+
+    let headline = 'Instala CocoFit-House Level en tu celular';
+    let stepsHtml = '';
+    if (info.os === 'ios') {
+      if (info.browser === 'chrome') {
+        headline = 'iPhone · Google Chrome';
+        stepsHtml = `
+          <ol class="install-steps-list">
+            <li>Toca el ícono <strong>Compartir</strong> (cuadro con flecha <strong>&#8593;</strong>) arriba a la derecha, junto a la barra de direcciones.</li>
+            <li>Baja en la lista y toca <strong>&ldquo;Agregar a pantalla de inicio&rdquo;</strong>.</li>
+            <li>Confirma tocando <strong>Agregar</strong>. Se abrirá como app sin barra de navegador.</li>
+          </ol>
+        `;
+      } else if (info.browser === 'edge' || info.browser === 'firefox') {
+        headline = 'iPhone · Navegador iOS';
+        stepsHtml = `
+          <ol class="install-steps-list">
+            <li>Abre el botón <strong>Compartir</strong> (&#8593;) del navegador y busca <strong>&ldquo;Agregar a pantalla de inicio&rdquo;</strong>.</li>
+            <li>Si no aparece en este navegador, abre el mismo enlace en <strong>Safari</strong> o <strong>Google Chrome</strong> y repite el paso.</li>
+          </ol>
+        `;
+      } else {
+        headline = 'iPhone · Safari';
+        stepsHtml = `
+          <ol class="install-steps-list">
+            <li>Toca el botón <strong>Compartir</strong> (cuadro con flecha <strong>&#8593;</strong>) en la barra de Safari.</li>
+            <li>Baja y selecciona <strong>&ldquo;Agregar a pantalla de inicio&rdquo;</strong>.</li>
+            <li>Toca <strong>Agregar</strong>. Después ábrela desde ese ícono como app normal.</li>
+          </ol>
+        `;
+      }
+    } else {
+      headline = 'Android · Navegador móvil';
+      stepsHtml = `
+        <ol class="install-steps-list">
+          <li>Toca el menú del navegador (<strong>&#8942;</strong> o <strong>&#9776;</strong>) arriba a la derecha.</li>
+          <li>Elige <strong>&ldquo;Instalar aplicación&rdquo;</strong> o <strong>&ldquo;Agregar a la pantalla principal&rdquo;</strong>.</li>
+          <li>Toca <strong>Instalar</strong> para tenerla en tu pantalla de inicio y sin internet.</li>
+        </ol>
+      `;
+    }
+
+    getBox().innerHTML = `
+      <div class="modal-header">
+        <h3 id="modal-title" class="modal-title">Instalar CocoFit-House Level</h3>
+        <button type="button" data-action="close-modal" class="modal-close-btn" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="install-modal-hero">
+        <img src="assets/logo.png" alt="Logo CocoFit-House Level" class="brand-logo" />
+        <div>
+          <div class="settings-title">${headline}</div>
+          <div class="measure-tip">Funciona sin internet y guarda tus datos privados en tu celular</div>
+        </div>
+      </div>
+      <div class="install-platform-block">
+        ${stepsHtml}
+      </div>
+      <div class="install-modal-actions">
+        <button type="button" data-action="close-modal" class="btn-primary-record btn-full">
+          Entendido
+        </button>
+        <button type="button" data-action="dismiss-install" class="btn-outline-muted">
+          Ya la instalé / No volver a mostrar
+        </button>
+      </div>
+    `;
+    openBackdrop();
+  }
+
   GL.modals = {
     modalState,
     closeModal,
@@ -349,6 +421,7 @@
     renderRecordModal,
     openNewExerciseModal,
     renderNewExerciseModal,
-    openGuideModal
+    openGuideModal,
+    openInstallModal
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

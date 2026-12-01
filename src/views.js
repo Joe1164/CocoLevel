@@ -538,6 +538,9 @@
 
         <div class="card settings-card">
           <div class="settings-title record-value">Instalar en tu celular (iPhone o Android)</div>
+          <button type="button" data-action="trigger-install" class="btn-primary-record btn-full">
+            Instalar CocoFit-House Level
+          </button>
 
           <div class="install-platform-block">
             <div class="install-platform-title">iPhone (Safari, Chrome u otro navegador)</div>

@@ -15,6 +15,7 @@
   'use strict';
 
   const STORAGE_KEY = 'coco.app.v1';
+  const INSTALL_DISMISSED_KEY = 'cocofit.installDismissed.v1';
 
   function escapeHtml(value) {
     return String(value === null || value === undefined ? '' : value)
@@ -236,8 +237,62 @@
     return { recorded, emptyOrZero };
   }
 
+  function isStandaloneMode(win) {
+    if (!win) return false;
+    try {
+      const mql = win.matchMedia && win.matchMedia('(display-mode: standalone)');
+      if (mql && mql.matches) return true;
+      const mqlFs = win.matchMedia && win.matchMedia('(display-mode: fullscreen)');
+      if (mqlFs && mqlFs.matches) return true;
+    } catch (_) {
+      // Ignore matchMedia errors
+    }
+    return Boolean(win.navigator && win.navigator.standalone === true);
+  }
+
+  function detectInstallPlatform(ua = '', maxTouchPoints = 0) {
+    const str = String(ua || '');
+    const isIOS = /(iPhone|iPad|iPod)/i.test(str) || (/Macintosh/i.test(str) && Number(maxTouchPoints) > 1);
+    if (isIOS) {
+      let browser = 'safari';
+      if (/CriOS/i.test(str)) browser = 'chrome';
+      else if (/EdgiOS/i.test(str)) browser = 'edge';
+      else if (/FxiOS/i.test(str)) browser = 'firefox';
+      return { os: 'ios', browser };
+    }
+    if (/Android/i.test(str)) {
+      return { os: 'android', browser: /Chrome/i.test(str) ? 'chrome' : 'browser' };
+    }
+    return { os: 'desktop', browser: 'browser' };
+  }
+
+  function isInstallDismissed() {
+    if (typeof localStorage === 'undefined') return false;
+    try {
+      return localStorage.getItem(INSTALL_DISMISSED_KEY) === '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function setInstallDismissed(dismissed = true) {
+    if (typeof localStorage === 'undefined') return;
+    try {
+      if (dismissed) localStorage.setItem(INSTALL_DISMISSED_KEY, '1');
+      else localStorage.removeItem(INSTALL_DISMISSED_KEY);
+    } catch (_) {
+      // Ignore storage errors
+    }
+  }
+
+  function shouldShowInstallBanner({ standalone = false, dismissed = false, os = 'desktop', hasDeferredPrompt = false } = {}) {
+    if (standalone || dismissed) return false;
+    return hasDeferredPrompt || os === 'ios' || os === 'android';
+  }
+
   return {
     STORAGE_KEY,
+    INSTALL_DISMISSED_KEY,
     escapeHtml,
     loadState,
     saveState,
@@ -247,6 +302,11 @@
     importBackupData,
     isMeasurementRecorded,
     partitionMeasurements,
+    isStandaloneMode,
+    detectInstallPlatform,
+    isInstallDismissed,
+    setInstallDismissed,
+    shouldShowInstallBanner,
     filterExercises,
     groupExercisesByMuscle
   };

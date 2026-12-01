@@ -5,6 +5,33 @@
   let appState = null;
   let toastTimer = null;
   let resetCleanArmed = false;
+  let deferredInstallPrompt = null;
+  let platformInfo = { os: 'desktop', browser: 'browser' };
+
+  function updateInstallBanner() {
+    const banner = document.getElementById('install-banner');
+    if (!banner || !GL.state) return;
+    const standalone = GL.state.isStandaloneMode(root);
+    const dismissed = GL.state.isInstallDismissed();
+    const show = GL.state.shouldShowInstallBanner({
+      standalone,
+      dismissed,
+      os: platformInfo.os,
+      hasDeferredPrompt: Boolean(deferredInstallPrompt)
+    });
+    banner.classList.toggle('hidden', !show);
+
+    const sub = document.getElementById('install-banner-sub');
+    if (sub && show) {
+      if (deferredInstallPrompt) {
+        sub.textContent = 'Toca Instalar para agregarla en 1 paso';
+      } else if (platformInfo.os === 'ios') {
+        sub.textContent = 'Agrégala a tu pantalla de inicio en iPhone';
+      } else {
+        sub.textContent = 'Instálala como app en tu celular';
+      }
+    }
+  }
 
   function hideToast() {
     const toast = document.getElementById('toast');
@@ -64,6 +91,7 @@
     }
     updateHeader();
     updateNav();
+    updateInstallBanner();
   }
 
   function renderEntrenoDynamicOnly() {
@@ -147,6 +175,36 @@
       case 'open-guide': {
         const key = target.dataset.key;
         modals.openGuideModal(appState, key);
+        break;
+      }
+      case 'trigger-install': {
+        if (deferredInstallPrompt) {
+          const promptEvent = deferredInstallPrompt;
+          deferredInstallPrompt = null;
+          promptEvent.prompt();
+          if (promptEvent.userChoice && typeof promptEvent.userChoice.then === 'function') {
+            promptEvent.userChoice.then(choice => {
+              if (choice && choice.outcome === 'accepted') {
+                store.setInstallDismissed(true);
+                showToast('¡CocoFit-House Level instalada en tu celular!');
+              }
+              updateInstallBanner();
+            }).catch(() => {
+              updateInstallBanner();
+            });
+          } else {
+            updateInstallBanner();
+          }
+        } else {
+          modals.openInstallModal(platformInfo);
+        }
+        break;
+      }
+      case 'dismiss-install': {
+        store.setInstallDismissed(true);
+        modals.closeModal();
+        updateInstallBanner();
+        showToast('Aviso oculto. Siempre puedes instalarla desde Ajustes.');
         break;
       }
       case 'ask-delete-exercise': {
@@ -493,6 +551,25 @@
 
   function init() {
     appState = GL.state.loadState(new Date());
+    const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+    const touchPts = typeof navigator !== 'undefined' ? (navigator.maxTouchPoints || 0) : 0;
+    platformInfo = GL.state.detectInstallPlatform(ua, touchPts);
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('beforeinstallprompt', event => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        updateInstallBanner();
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        GL.state.setInstallDismissed(true);
+        GL.modals.closeModal();
+        updateInstallBanner();
+        showToast('¡CocoFit-House Level instalada!');
+      });
+    }
 
     document.addEventListener('click', event => {
       const actionTarget = event.target.closest('[data-action]');

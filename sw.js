@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cocofit-v3';
+const CACHE_NAME = 'cocofit-v4';
 
 const CORE_ASSETS = [
   './',
